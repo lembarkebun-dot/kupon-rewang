@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b3d2e" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Kupon Rewang VIP</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+
+  <style>
+    :root {
+      --bg: #082b21;
+      --card-bg: #fffdf7;
+      --gold: #d9a441;
+      --gold-light: #f5d78e;
+      --gold-dark: #9e6e1d;
+      --text: #1c2b26;
+      --text-muted: #5c6e67;
+      --white: #ffffff;
+      --wa: #25d366;
+      --wa-dark: #1da851;
+      --danger: #d94b4b;
+      --warn: #e09124;
+      --radius: 16px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #13523f 0%, #082b21 65%, #051d16 100%);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 14px 88px;
+    }
+
+    body.preview-fullscreen .app-shell {
+      padding: 18px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    body.preview-fullscreen .admin-only { display: none !important; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 215, 142, 0.22);
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      color: #241803;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 15px; color: var(--gold-light); line-height: 1.2; }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: rgba(255, 255, 255, 0.72); }
+
+    .dirty-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(224, 145, 36, 0.22);
+      border: 1px solid rgba(245, 194, 102, 0.55);
+      color: #ffe2a8;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .dirty-banner.show { display: flex; }
+
+    .undo-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 520px);
+      background: #14362b;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #fff4d4;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      z-index: 950;
+    }
+    .undo-bar.show { display: flex; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #062119;
+      border-top: 1px solid rgba(245, 215, 142, 0.2);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 100;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.6);
+      padding: 9px 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--gold-light); background: rgba(217, 164, 65, 0.1); }
+
+    .exit-preview-btn {
+      display: none;
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.72);
+      color: var(--gold-light);
+      border: 1px solid rgba(245, 215, 142, 0.5);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    body.preview-fullscreen .exit-preview-btn { display: inline-flex; align-items: center; gap: 5px; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 215, 142, 0.18);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+    label.field-label:first-child { margin-top: 0; }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 215, 142, 0.28);
+      background: rgba(5, 25, 19, 0.72);
+      color: var(--white);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold-light); }
+    select option { background: #0b3327; color: #ffffff; }
+    textarea { resize: vertical; line-height: 1.45; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hint { font-size: 11px; color: rgba(255, 255, 255, 0.68); margin-top: 4px; line-height: 1.4; }
+
+    .link-preview-box {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(245, 215, 142, 0.22);
+      font-size: 11px;
+      word-break: break-all;
+      color: var(--gold-light);
+      line-height: 1.4;
+    }
+    .link-preview-box small { display: block; color: rgba(255, 255, 255, 0.65); margin-top: 4px; }
+
+    .report-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(245, 215, 142, 0.35);
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .report-box.show { display: block; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #261802; }
+    .btn-wa { background: linear-gradient(135deg, #2ee071, var(--wa-dark)); color: #ffffff; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.12); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.18); }
+    .btn-danger { background: rgba(217, 75, 75, 0.22); color: #ffb8b8; border: 1px solid rgba(217, 75, 75, 0.45); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 5px 8px; font-size: 11px; border-radius: 7px; }
+    .btn-full { width: 100%; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* Ticket Card */
+    .ticket-wrapper {
+      position: relative;
+      background: var(--card-bg);
+      color: var(--text);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--gold);
+    }
+    .ticket-header {
+      background: linear-gradient(135deg, #0c3d2e, #165e48);
+      color: var(--white);
+      padding: 18px 18px 16px;
+      text-align: center;
+      position: relative;
+      border-bottom: 2px dashed rgba(245, 215, 142, 0.45);
+    }
+    .ticket-header::before, .ticket-header::after {
+      content: "";
+      position: absolute;
+      bottom: -11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0a3126;
+      border: 2px solid var(--gold);
+    }
+    .ticket-header::before { left: -12px; }
+    .ticket-header::after { right: -12px; }
+    .vip-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #291a02;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .ticket-header h2 { margin: 0; font-size: 20px; color: var(--gold-light); line-height: 1.25; }
+    .guest-sub { margin: 6px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.88); }
+    .guest-name-hl { color: #ffffff; font-weight: 800; font-size: 16px; border-bottom: 2px solid var(--gold); padding-bottom: 1px; }
+
+    .scratch-stage { padding: 16px 16px 14px; }
+    .scratch-prompt { text-align: center; font-size: 12px; color: var(--text-muted); margin: 0 0 10px; font-weight: 600; }
+    .scratch-box {
+      position: relative;
+      width: 100%;
+      min-height: 215px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #e6cfa0;
+      background: linear-gradient(180deg, #fffaf0 0%, #fff4db 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .prize-content {
+      padding: 18px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 215px;
+    }
+    .role-emoji-big { font-size: 40px; line-height: 1; margin-bottom: 6px; }
+    .role-badge-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: var(--gold-dark); margin-bottom: 3px; }
+    .role-title-big { margin: 0; font-size: 20px; font-weight: 800; color: #0b3d2e; line-height: 1.2; }
+    .role-desc-text { margin: 6px 0 12px; font-size: 13px; color: #465a53; line-height: 1.4; max-width: 340px; }
+    .facilities-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+    .fac-chip { background: #ffffff; border: 1px solid #e3c88d; color: #5b4009; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+    #scratchCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; transition: opacity 0.45s ease; z-index: 5; }
+    #scratchCanvas.revealed { opacity: 0; pointer-events: none; }
+
+    .progress-bar-wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+    .progress-track { flex: 1; height: 6px; background: #ebe2ce; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), #1ca66c); transition: width 0.15s; }
+    .instant-link { background: none; border: none; color: #0e5a44; font-weight: 700; font-size: 11px; text-decoration: underline; cursor: pointer; padding: 0; }
+
+    .event-box { margin: 4px 16px 14px; padding: 12px 14px; background: #f3f7f5; border-radius: 14px; border: 1px solid #d9e6e0; font-size: 13px; }
+    .event-row { display: flex; gap: 8px; margin-bottom: 6px; align-items: flex-start; }
+    .event-row:last-child { margin-bottom: 0; }
+    .event-row .e-ico { width: 20px; text-align: center; flex-shrink: 0; }
+    .event-row strong { color: #0b3d2e; }
+    .maps-btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 12px; font-weight: 700; color: #0c5c43; text-decoration: none; background: #e1f1eb; padding: 6px 10px; border-radius: 8px; }
+
+    .rsvp-section { padding: 0 16px 18px; text-align: center; }
+    .rsvp-note { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; line-height: 1.4; }
+    .rsvp-btn-main {
+      width: 100%; padding: 13px 16px; border-radius: 12px; font-size: 14px; font-weight: 800;
+      border: none; background: linear-gradient(135deg, #25d366, #169c49); color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .rsvp-btn-main.pulse { animation: pulseGlow 1.5s infinite; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 8px 24px rgba(37, 211, 102, 0.65); transform: scale(1.015); }
+    }
+    .rsvp-btn-sub { margin-top: 8px; width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #d5e0db; background: #ffffff; color: #50665e; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .ticket-footer { text-align: center; padding: 10px 16px 14px; font-size: 11px; color: #778a83; border-top: 1px solid #ece6d8; background: #faf6eb; }
+
+    /* Roles */
+    .emoji-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .emoji-chip {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08);
+      font-size: 18px; cursor: pointer; display: grid; place-items: center;
+    }
+    .emoji-chip.active { border-color: var(--gold-light); background: rgba(245, 215, 142, 0.28); transform: scale(1.06); }
+
+    .role-card { background: rgba(5, 25, 19, 0.62); border: 1px solid rgba(245, 215, 142, 0.2); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .role-card-head { display: flex; align-items: center; gap: 10px; }
+    .role-card-ico { width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 215, 142, 0.16); display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
+    .role-card-info strong { display: block; font-size: 14px; color: var(--gold-light); }
+    .role-card-info small { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.72); margin-top: 2px; }
+    .role-card-facs { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .mini-tag { font-size: 10px; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.85); padding: 3px 8px; border-radius: 999px; }
+
+    /* Contacts & Queue */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .stat-box { background: rgba(5, 25, 19, 0.68); border: 1px solid rgba(245, 215, 142, 0.18); border-radius: 10px; padding: 8px 4px; text-align: center; }
+    .stat-box b { display: block; font-size: 18px; color: var(--gold-light); line-height: 1.1; }
+    .stat-box span { font-size: 10px; color: rgba(255, 255, 255, 0.72); }
+
+    .next-card {
+      background: linear-gradient(135deg, rgba(217, 164, 65, 0.2), rgba(37, 211, 102, 0.15));
+      border: 1px solid rgba(245, 215, 142, 0.45);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+    .next-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: var(--gold-light); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+    .next-preview {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      white-space: pre-wrap;
+      max-height: 125px;
+      overflow-y: auto;
+      margin: 8px 0 10px;
+      line-height: 1.4;
+    }
+
+    .filter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: var(--gold); color: #241602; border-color: var(--gold-light); }
+
+    .contact-item { background: rgba(5, 25, 19, 0.68); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .contact-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .contact-name { font-size: 15px; font-weight: 700; color: #ffffff; }
+    .contact-phone { font-size: 12px; color: rgba(255, 255, 255, 0.68); margin-top: 2px; }
+    .contact-meta { font-size: 11px; color: rgba(245, 215, 142, 0.82); margin-top: 4px; line-height: 1.35; }
+    .status-badge { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
+    .st-belum { background: rgba(255,255,255,0.14); color: #e2e8e5; }
+    .st-menunggu { background: rgba(224,145,36,0.28); color: #ffd48a; }
+    .st-hadir { background: rgba(37,211,102,0.25); color: #8dffb5; }
+    .st-halangan { background: rgba(217,75,75,0.25); color: #ffb3b3; }
+
+    .contact-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+    .contact-controls select { padding: 7px 8px; font-size: 12px; }
+    .inline-add-box { margin-top: 8px; padding: 10px; border-radius: 10px; background: rgba(245, 215, 142, 0.1); border: 1px dashed var(--gold); }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: rgba(0, 0, 0, 0.24); border-radius: 10px; margin-top: 8px; font-size: 12px; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 12, 9, 0.78);
+      z-index: 1200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: min(100%, 480px);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0d3a2c;
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .modal-head h3 { margin: 0; font-size: 15px; color: var(--gold-light); }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #102a22;
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 1500;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    details summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--gold-light); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+    details summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <button type="button" class="exit-preview-btn" onclick="exitGuestPreview()">✕ Keluar Mode Tamu</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Undo Bar after Send WA -->
+  <div class="undo-bar" id="undoSendBar">
+    <span id="undoSendText">Status diperbarui.</span>
+    <button type="button" class="btn btn-gold btn-xs" onclick="undoLastSend()">↩ Batal</button>
+  </div>
+
+  <!-- Edit Contact Modal -->
+  <div class="modal-backdrop" id="editContactModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>✏️ Edit Kontak Teman</h3>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="closeModal('editContactModal')">✕</button>
+      </div>
+      <input type="hidden" id="ecId" />
+      <div class="row-2">
+        <div>
+          <label class="field-label" style="margin-top:0;">Nama Panggilan</label>
+          <input type="text" id="ecName" />
+        </div>
+        <div>
+          <label class="field-label" style="margin-top:0;">Nomor WA</label>
+          <input type="tel" id="ecPhone" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div>
+          <label class="field-label">Jabatan Rewang</label>
+          <select id="ecRole"></select>
+        </div>
+        <div>
+          <label class="field-label">Status</label>
+          <select id="ecStatus">
+            <option value="belum">⚪ Belum Kirim</option>
+            <option value="menunggu">🟡 Menunggu Balas</option>
+            <option value="hadir">🟢 Siap Hadir</option>
+            <option value="halangan">🔴 Berhalangan</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">Kloter / Jam Khusus (Opsional)</label>
+      <input type="text" id="ecShift" placeholder="Kosong = ikut jadwal utama" />
+      <label class="field-label">Catatan Pribadi (Opsional)</label>
+      <textarea id="ecNote" rows="2" placeholder="Misal: bawa kabel rol / bisa datang siang"></textarea>
+      <div class="hint" id="ecSentMeta" style="margin-top:6px;"></div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal('editContactModal')">Batal</button>
+        <button type="button" class="btn btn-gold" style="flex:1;" onclick="saveEditedContact()">💾 Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON Export / Import Fallback Modal (APK WebView Safe!) -->
+  <div class="modal-backdrop" id="jsonModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="jsonModalTitle">📋 Data JSON</h3>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="closeModal('jsonModal')">✕</button>
+      </div>
+      <div class="hint" id="jsonModalHint" style="margin-top:0; margin-bottom:8px;"></div>
+      <textarea id="jsonModalTextarea" rows="9" style="font-family:monospace; font-size:12px;"></textarea>
+      <div class="btn-row" id="jsonExportActions">
+        <button type="button" class="btn btn-gold" style="flex:1;" onclick="copyJsonFromModal()">📋 Salin Teks JSON</button>
+        <button type="button" class="btn btn-ghost" id="btnShareJson" style="flex:1;" onclick="shareJsonFromModal()">📱 Bagikan</button>
+      </div>
+      <div class="btn-row" id="jsonImportActions" style="display:none;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal('jsonModal')">Batal</button>
+        <button type="button" class="btn btn-gold" style="flex:1;" onclick="applyPastedJsonImport()">✅ Pulihkan JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOP BAR ADMIN -->
+    <div class="top-bar admin-only">
+      <div class="brand">
+        <div class="brand-icon">🎟️</div>
+        <div>
+          <h1>Kupon Rewang VIP</h1>
+          <p>Admin APK • v2.1 (Link Pendek &amp; Aman)</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-gold btn-sm" onclick="enterGuestPreview()">👁️ Mode Tamu</button>
+    </div>
+
+    <!-- CONFIG DIRTY SYNC REMINDER -->
+    <div class="dirty-banner admin-only" id="configDirtyBanner">
+      <span>⚠️ Detail acara / jabatan berubah. Ekspor ulang <b>config.json</b> agar link pendek di HP teman ikut terbarui!</span>
+      <button type="button" class="btn btn-gold btn-xs" onclick="exportWebConfigJson()">Ekspor</button>
+    </div>
+
+    <!-- ================= TAB 1: KUPON GOSOK (TESTER) ================= -->
+    <section id="tab-kupon" class="tab-pane active">
+      <div class="panel admin-only" style="padding:12px;">
+        <div class="panel-title" style="margin-bottom:8px;">
+          <span>🧪 Uji Coba Tampilan Kupon</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="resetScratchCard()">🔄 Reset Gosok</button>
+        </div>
+        <div class="row-2">
+          <div>
+            <label class="field-label" style="margin-top:0;">Nama Teman</label>
+            <input type="text" id="testName" value="Mas Budi" oninput="renderTicket(); updateSampleLinkPreview();" />
+          </div>
+          <div>
+            <label class="field-label" style="margin-top:0;">Pilih Jabatan</label>
+            <select id="testRoleSelect" onchange="renderTicket(); updateSampleLinkPreview();"></select>
+          </div>
+        </div>
+        <div class="link-preview-box" id="quickLinkPreview"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" onclick="copySampleMessage()">📋 Salin Teks WA</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="rerollGreeting()">🎲 Acak Sapaan</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="revealScratchInstant()">✨ Buka</button>
+        </div>
+      </div>
+
+      <div class="ticket-wrapper" id="ticketCard">
+        <div class="ticket-header">
+          <div class="vip-pill">★ Surat Tugas VIP • Tim Inti Rewang ★</div>
+          <h2>Undangan Rewang Unduh Mantu</h2>
+          <p class="guest-sub">Khusus untuk rekan andalan: <span class="guest-name-hl" id="tkGuestName">Mas Budi</span></p>
+        </div>
+
+        <div class="scratch-stage">
+          <p class="scratch-prompt" id="scratchPrompt">👇 Gosok lapisan emas di bawah ini untuk melihat jabatan &amp; fasilitas VIP-mu!</p>
+
+          <div class="scratch-box" id="scratchBox">
+            <div class="prize-content">
+              <div class="role-emoji-big" id="tkEmoji">☕</div>
+              <div class="role-badge-label">Jabatan Kehormatan Anda</div>
+              <h3 class="role-title-big" id="tkRoleTitle">Komandan Kopi &amp; Logistik</h3>
+              <p class="role-desc-text" id="tkRoleDesc">Penjaga semangat tim biar semua tetap melek, ceria, dan kopinya nggak pernah dingin.</p>
+              <div class="facilities-wrap" id="tkFacilities"></div>
+            </div>
+            <canvas id="scratchCanvas"></canvas>
+          </div>
+
+          <div class="progress-bar-wrap">
+            <span id="scratchPct">Digosok: 0%</span>
+            <div class="progress-track"><div class="progress-fill" id="scratchFill"></div></div>
+            <button type="button" class="instant-link" id="btnInstantGuest" onclick="revealScratchInstant()">Buka langsung</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-row"><span class="e-ico">📅</span><div><strong>Hari/Tanggal:</strong> <span id="tkDate">-</span></div></div>
+          <div class="event-row"><span class="e-ico">⏰</span><div><strong>Mulai Kumpul:</strong> <span id="tkTime">-</span></div></div>
+          <div class="event-row">
+            <span class="e-ico">📍</span>
+            <div><strong>Lokasi:</strong> <span id="tkLocation">-</span><div id="tkMapsWrap"></div></div>
+          </div>
+        </div>
+
+        <div class="rsvp-section">
+          <p class="rsvp-note">Nggak usah kaku, hitung-hitung sekalian kumpul santai. Kalau sempat merapat, kabari lewat tombol di bawah ya!</p>
+          <button type="button" class="rsvp-btn-main" id="btnConfirmHadir" onclick="confirmGuestWa(true)"><span>✅</span> Siap Merapat! (Konfirmasi ke WA)</button>
+          <button type="button" class="rsvp-btn-sub" onclick="confirmGuestWa(false)">🙏 Maaf Lagi Berhalangan (Kirim Doa Restu)</button>
+        </div>
+
+        <div class="ticket-footer" id="tkFooter"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: CUSTOM JABATAN ================= -->
+    <section id="tab-jabatan" class="tab-pane admin-only">
+      <div class="panel">
+        <div class="panel-title">
+          <span id="roleFormHeading">➕ Tambah Jabatan Custom</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelRoleEditBtn" style="display:none;" onclick="resetRoleForm()">Batal Edit</button>
+        </div>
+        <input type="hidden" id="editRoleId" value="" />
+
+        <label class="field-label">Pilih Emoji Ikon</label>
+        <div class="row-2" style="grid-template-columns: 74px 1fr;">
+          <input type="text" id="roleEmoji" value="☕" maxlength="4" style="text-align:center; font-size:20px;" oninput="syncEmojiHighlight()" />
+          <input type="text" id="roleTitle" placeholder="Contoh: Komandan Kopi / Tim Parkir VIP" />
+        </div>
+        <div class="emoji-picker" id="emojiPicker"></div>
+
+        <label class="field-label">Deskripsi Singkat / Candaan Akrab</label>
+        <textarea id="roleDesc" rows="2" placeholder="Contoh: Penjaga suasana biar acara makin meriah dan tim selalu semangat."></textarea>
+
+        <label class="field-label">Fasilitas VIP Khusus (pisahkan dengan koma)</label>
+        <input type="text" id="roleFacilities" value="☕ Kopi Panas Sepuasnya, 🍽️ Makan Bebas, 🍪 Cemilan Aman, 🤲 Doa Lancar Rezeki" />
+
+        <button type="button" class="btn btn-gold btn-full" style="margin-top:12px;" onclick="saveRole()">💾 Simpan Jabatan</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>🏷️ Daftar Jabatan (<span id="roleCount">0</span>)</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="restoreDefaultRoles()">↺ Reset Default</button>
+        </div>
+        <div id="rolesList"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: KONTAK & ANTREAN WA ================= -->
+    <section id="tab-kontak" class="tab-pane admin-only">
+      <div class="stats-grid">
+        <div class="stat-box"><b id="stTotal">0</b><span>Total</span></div>
+        <div class="stat-box"><b id="stBelum">0</b><span>Belum</span></div>
+        <div class="stat-box"><b id="stMenunggu" style="color:#ffd48a;">0</b><span>Menunggu</span></div>
+        <div class="stat-box"><b id="stHadir" style="color:#8dffb5;">0</b><span>Siap Hadir</span></div>
+      </div>
+
+      <div class="panel" style="padding:10px 12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div style="font-size:12px; flex:1;">
+            <strong style="color:var(--gold-light);" id="sendModeLabel">Mode: Kirim Undangan Rewang</strong>
+            <div class="hint" style="margin-top:2px;" id="sendModeHint">Mengirim ajakan + link kupon gosok ke teman.</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="toggleReminderBtn" onclick="toggleReminderMode()">🔔 Pengingat H-1</button>
+        </div>
+      </div>
+
+      <div class="next-card" id="nextUpCard" style="display:none;">
+        <div class="next-card-top">
+          <span id="nextUpBadge">🚀 Antrean Berikutnya</span>
+          <span id="nextUpProgress">0 / 0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong id="nextUpName" style="font-size:16px;">-</strong>
+            <div id="nextUpMeta" style="font-size:12px; color:rgba(255,255,255,0.8);">-</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-ghost btn-xs" onclick="rerollGreeting()">🎲</button>
+            <button type="button" class="btn btn-ghost btn-xs" onclick="previewContactTicket(currentNextId)">🎟️ Tes</button>
+          </div>
+        </div>
+        <div class="next-preview" id="nextUpPreview"></div>
+        <button type="button" class="btn btn-wa btn-full" id="nextUpSendBtn" onclick="sendWaToContact(currentNextId)">💬 Kirim WA Sekarang</button>
+      </div>
+
+      <div class="panel">
+        <details open>
+          <summary><span>➕ Tambah Teman Satu per Satu</span><span>▾</span></summary>
+          <div style="margin-top:10px;">
+            <div class="row-2">
+              <div>
+                <label class="field-label">Nama Panggilan</label>
+                <input type="text" id="cName" placeholder="Mas Budi / Bang Rian" />
+              </div>
+              <div>
+                <label class="field-label">Nomor WA</label>
+                <input type="tel" id="cPhone" placeholder="081234567890" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div>
+                <label class="field-label">Jabatan Rewang</label>
+                <select id="cRole" onchange="onContactRoleSelectChange()"></select>
+              </div>
+              <div>
+                <label class="field-label">Kloter/Jam (Opsional)</label>
+                <input type="text" id="cShift" placeholder="Kosong = jadwal utama" />
+              </div>
+            </div>
+            <label class="field-label">Catatan (Opsional)</label>
+            <input type="text" id="cNote" placeholder="Misal: teman kerja / bawa HT" />
+
+            <div class="inline-add-box" id="inlineRoleBox" style="display:none;">
+              <label class="field-label" style="margin-top:0; color:var(--gold-light);">✨ Buat Jabatan Baru Langsung</label>
+              <div class="row-2" style="grid-template-columns: 64px 1fr;">
+                <input type="text" id="quickRoleEmoji" value="🔥" maxlength="4" style="text-align:center;" />
+                <input type="text" id="quickRoleTitle" placeholder="Nama jabatan baru..." />
+              </div>
+              <input type="text" id="quickRoleDesc" placeholder="Deskripsi singkat (opsional)" style="margin-top:8px;" />
+            </div>
+
+            <button type="button" class="btn btn-gold btn-full" style="margin-top:10px;" onclick="addSingleContact()">➕ Masukkan ke Antrean</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <details>
+          <summary><span>📥 Impor Massal (Copy-Paste Catatan / Sheets)</span><span>▾</span></summary>
+          <div style="margin-top:10px;">
+            <textarea id="bulkInput" rows="5" placeholder="Mas Budi, 081234567890, Komandan Kopi&#10;Bang Rian, 085678901234&#10;Lek Tarno, 082198765432, Tim Parkir"></textarea>
+            <div class="hint">Format tiap baris: <b>Nama, Nomor WA, Jabatan (opsional)</b>. Mendukung koma, tab Sheets, titik koma, atau garis tegak. Duplikat nomor WA otomatis dilewati.</div>
+            <label class="switch-row">
+              <span>🎲 Acak jabatan otomatis jika kolom jabatan kosong</span>
+              <input type="checkbox" id="bulkRandomRole" checked />
+            </label>
+            <button type="button" class="btn btn-gold btn-full" style="margin-top:10px;" onclick="importBulkContacts()">📥 Impor Semua ke Daftar</button>
+            <div class="report-box" id="bulkReportBox"></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>📋 Daftar Teman Rewang</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost btn-xs" id="bulkResetActionBtn" onclick="runBulkResetAction()">↺ Reset</button>
+            <button type="button" class="btn btn-ghost btn-xs" onclick="copyRecapToClipboard()">📑 Rekap</button>
+          </div>
+        </div>
+
+        <input type="text" id="contactSearch" placeholder="🔍 Cari nama, nomor, jabatan, atau catatan..." oninput="renderContacts()" style="margin-bottom:10px;" />
+
+        <div class="filter-pills" id="filterPills"></div>
+        <div id="contactsList"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: PENGATURAN & BACKUP ================= -->
+    <section id="tab-pengaturan" class="tab-pane admin-only">
+      <div class="panel">
+        <div class="panel-title"><span>📅 Detail Acara Unduh Mantu</span></div>
+
+        <label class="field-label">Nama Tuan Rumah / Pengantin</label>
+        <input type="text" id="setHost" oninput="saveSettings(true)" />
+
+        <label class="field-label">Nomor WA Anda (untuk tombol konfirmasi teman)</label>
+        <input type="tel" id="setHostWa" placeholder="081234567890" oninput="saveSettings(true)" />
+
+        <div class="row-2">
+          <div>
+            <label class="field-label">Hari &amp; Tanggal</label>
+            <input type="text" id="setDate" oninput="saveSettings(true)" />
+          </div>
+          <div>
+            <label class="field-label">Jam Kumpul Utama</label>
+            <input type="text" id="setTime" oninput="saveSettings(true)" />
+          </div>
+        </div>
+
+        <label class="field-label">Lokasi / Alamat</label>
+        <input type="text" id="setLocation" oninput="saveSettings(true)" />
+
+        <label class="field-label">Link Google Maps (wajib https://...)</label>
+        <input type="url" id="setMaps" placeholder="https://maps.app.goo.gl/..." oninput="saveSettings(true)" />
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>🌐 Link Pendek &amp; Sinkronisasi Web</span></div>
+        <label class="field-label">URL Halaman Kupon Online</label>
+        <input type="url" id="setBaseUrl" placeholder="https://lembarkebun-dot.github.io/kupon-rewang/" oninput="saveSettings(false)" />
+
+        <label class="field-label">Format Link Kupon</label>
+        <select id="setLinkMode" onchange="saveSettings(false)">
+          <option value="short">⚡ Pendek (?n=Budi&amp;r=kopi) — Rekomendasi</option>
+          <option value="medium">✨ Sedang (?n=Budi&amp;j=Komandan+Kopi) — Tanpa emoji</option>
+          <option value="full">📦 Lengkap Offline (?nama=...&amp;p=...) — Panjang</option>
+        </select>
+
+        <div class="link-preview-box" id="settingsLinkPreview"></div>
+
+        <div class="hint" style="margin-top:8px;">
+          Ekspor file <b>config.json</b> (hanya berisi jadwal &amp; jabatan custom — <b>tanpa</b> daftar nomor teman) lalu push ke GitHub agar link pendek teman selalu terbarui.
+        </div>
+        <button type="button" class="btn btn-gold btn-full" style="margin-top:10px;" onclick="exportWebConfigJson()">📤 Ekspor / Salin config.json</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>💬 Template Pesan WhatsApp</span></div>
+        <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="applyPresetTemplate('akrab')">😎 Akrab</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="applyPresetTemplate('sopan')">🙏 Sopan</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="applyPresetTemplate('jawa')">🌿 Jawa Akrab</button>
+        </div>
+
+        <label class="field-label">Gaya Sapaan Acak ({sapaan})</label>
+        <select id="setGreetingMode" onchange="saveSettings(false)">
+          <option value="auto">Otomatis (deteksi bahasa template)</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="jw">Bahasa Jawa Akrab</option>
+          <option value="off">Matikan {sapaan}</option>
+        </select>
+
+        <label class="field-label">Template Undangan Rewang</label>
+        <textarea id="setTemplate" rows="7" oninput="saveSettings(false)"></textarea>
+        <div class="hint">Variabel: <b>{nama}</b>, <b>{jabatan}</b>, <b>{tanggal}</b>, <b>{jam}</b>, <b>{lokasi}</b>, <b>{maps}</b>, <b>{link}</b>, <b>{sapaan}</b>. Baris berisi {maps} otomatis dihilangkan bila link peta kosong.</div>
+
+        <label class="field-label">Template Pengingat H-1 (khusus Siap Hadir)</label>
+        <textarea id="setReminderTpl" rows="5" oninput="saveSettings(false)"></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>💾 Backup &amp; Restore Data (JSON)</span></div>
+        <div class="hint" style="margin-top:0; margin-bottom:10px;">Di dalam APK Android, tombol Ekspor otomatis membuka kotak teks JSON agar bisa langsung <b>Salin</b> jika unduhan file diblokir WebView.</div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" style="flex:1;" onclick="exportBackupJson()">⬇️ Ekspor / Salin</button>
+          <button type="button" class="btn btn-ghost" style="flex:1;" onclick="document.getElementById('importJsonInput').click()">⬆️ Pilih File</button>
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
+        </div>
+        <button type="button" class="btn btn-ghost btn-full" style="margin-top:8px;" onclick="openPasteImportModal()">📋 Tempel Teks JSON Backup</button>
+        <button type="button" class="btn btn-danger btn-full" style="margin-top:10px;" onclick="resetAllData()">🗑️ Reset Semua Data ke Awal</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav admin-only">
+    <button type="button" class="nav-btn active" data-tab="kupon" onclick="switchTab('kupon', this)"><span class="ico">🎟️</span><span>Kupon</span></button>
+    <button type="button" class="nav-btn" data-tab="jabatan" onclick="switchTab('jabatan', this)"><span class="ico">🏷️</span><span>Jabatan</span></button>
+    <button type="button" class="nav-btn" data-tab="kontak" onclick="switchTab('kontak', this)"><span class="ico">📋</span><span>Kontak WA</span></button>
+    <button type="button" class="nav-btn" data-tab="pengaturan" onclick="switchTab('pengaturan', this)"><span class="ico">⚙️</span><span>Pengaturan</span></button>
+  </nav>
+
+  <script>
+    const EMOJI_CHOICES = ['☕','🛵','💪','🍲','🎤','⭐','🔥','📸','🪑','🎵','🎉','🛡️','🥤','🍽️','🚀','👑'];
+
+    const DEFAULT_ROLES = [
+      { id: 'kopi', emoji: '☕', title: 'Komandan Kopi & Logistik', desc: 'Penjaga semangat pasukan biar semua tetap melek, ceria, dan gelas kopi nggak pernah kosong.', facilities: ['☕ Kopi Panas Sepuasnya', '🍽️ Makan Bebas', '🍪 Cemilan Aman', '🤲 Doa Lancar Rezeki'] },
+      { id: 'parkir', emoji: '🛵', title: 'Tim Pengaman Parkir VIP', desc: 'Penyambut tamu terdepan biar kendaraan rapi, aman, dan suasana langsung terasa hangat.', facilities: ['☕ Kopi & Es Segar', '🍽️ Makan Sepuasnya', '😎 Spot Teduh Andalan', '🤲 Doa Lancar Rezeki'] },
+      { id: 'angkat', emoji: '💪', title: 'Pasukan Angkat-Angkat Elit', desc: 'Tulang punggung persiapan tempat & perlengkapan—ringan sama dijinjing, berat digotong bareng!', facilities: ['🍽️ Porsi Makan Dobel', '☕ Kopi & Minuman Dingin', '🍪 Cemilan Nonstop', '🤲 Doa Sehat Terus'] },
+      { id: 'konsumsi', emoji: '🍲', title: 'Tim Cek Rasa & Konsumsi', desc: 'Memastikan hidangan tamu selalu siap, rapi, dan tentunya wajib tes rasa paling duluan!', facilities: ['🍲 Akses Tes Rasa Duluan', '☕ Kopi/Teh Bebas', '🍽️ Makan Sepuasnya', '🤲 Doa Berkah Selalu'] },
+      { id: 'hiburan', emoji: '🎤', title: 'Tim Penghibur Suasana', desc: 'Biar acara nggak kaku, kerjaan terasa santai, dan semua tim rewang ketawa bareng.', facilities: ['☕ Kopi Santai', '🍽️ Makan Sepuasnya', '🍪 Cemilan Aman', '🤲 Doa Rezeki Makin Deras'] },
+      { id: 'inti', emoji: '⭐', title: 'Tim Inti Andalan Rewang', desc: 'Orang kepercayaan serba bisa—kehadiranmu bikin acara makin lancar dan terasa lengkap!', facilities: ['☕ Kopi Panas Aman', '🍽️ Makan Sepuasnya', '🍪 Cemilan Terkendali', '🤲 Doa Lancar Rezeki'] }
+    ];
+
+    const TEMPLATES = {
+      akrab: `Assalamualaikum {nama}! {sapaan}\n\nInsyaAllah aku mau ada acara *unduh mantu* pada *{tanggal}* di *{lokasi}*. Biar acaranya lancar dan rame, aku butuh banget bantuan tim andalan buat ikut _rewang_ mulai *{jam}*.\n\nKhusus buat {nama}, aku sudah siapin *Kupon VIP Rewang* (jabatan: *{jabatan}*). Coba gosok kuponnya di sini ya:\n{link}\n\nPeta lokasi: {maps}\nNggak usah kaku-kaku, hitung-hitung sekalian kumpul santai. Kopi panas, cemilan, sama makan aman terkendali! Datangnya fleksibel aja pas sempat. Kalau bisa merapat, kabari ya. Makasih banyak sebelumnya! 🙏`,
+      sopan: `Assalamualaikum wr. wb. {nama}, {sapaan}\n\nMohon maaf mengganggu waktunya sebentar. InsyaAllah keluarga kami akan mengadakan acara *unduh mantu* pada *{tanggal}* di *{lokasi}*. Jika {nama} sedang ada waktu luang, saya ingin meminta bantuan dan kehadirannya untuk ikut _rewang_ mulai *{jam}*.\n\nSaya kirimkan juga *Kupon Rewang VIP* khusus untuk {nama} di tautan berikut:\n{link}\n\nPeta lokasi: {maps}\nKehadiran {nama} akan sangat membantu kami. Jika sedang ada kesibukan lain tidak apa-apa, cukup mohon doa restunya saja. Terima kasih banyak ya {nama}! 🙏`,
+      jawa: `Assalamualaikum {nama}, {sapaan}\n\nNyuwun sewu ngganggu wektune sedhela. InsyaAllah besok *{tanggal}* aku ana acara *unduh mantu* neng *{lokasi}*. Yen ora ana acara lan kober, aku njaluk tulung banget bantuane melu _rewang_ wiwit *{jam}*.\n\nIki ana *Kupon Gosok VIP Rewang* khusus nggo {nama} (tugas: *{jabatan}*), coba dibuka lan digosok ya:\n{link}\n\nLokasi peta: {maps}\nSantai wae, ngopi karo mangan aman terkendali! Nek kira-kira bisa merapat kabari ya. Matur nuwun sanget sakdurunge! 🙏`
+    };
+
+    const GREETINGS_ID = [
+      'Gimana kabarnya, sehat terus ya?',
+      'Semoga sehat selalu dan lancar urusannya ya!',
+      'Lama nggak ngopi bareng nih, semoga sehat terus ya!',
+      'Semoga hari ini lancar terus aktivitasnya ya!',
+      'Semoga sekeluarga sehat dan rezekinya makin lancar ya!'
+    ];
+
+    const GREETINGS_JW = [
+      'Piye kabare, sehat terus ya?',
+      'Mugi-mugi sehat lan lancar sedayane ya!',
+      'Suwe ora ngopi bareng ki, sehat terus ya?',
+      'Mugi-mugi rejekine lancar lan berkah terus ya!',
+      'Piye kabar omah, pada sehat kabeh ta?'
+    ];
+
+    const DEFAULT_BASE_URL = 'https://lembarkebun-dot.github.io/kupon-rewang/';
+    const DEFAULT_SETTINGS = {
+      host: 'Keluarga Besar Unduh Mantu',
+      hostWa: '',
+      date: 'Minggu, 27 Desember 2026',
+      time: '07.00 WIB (fleksibel)',
+      location: 'Kediaman Keluarga Besar',
+      maps: '',
+      baseUrl: DEFAULT_BASE_URL,
+      linkMode: 'short',
+      greetingMode: 'auto',
+      template: TEMPLATES.akrab,
+      reminderTpl: `Assalamualaikum {nama}! Mengingatkan besok *{tanggal}* kita kumpul _rewang_ acara unduh mantu mulai *{jam}* di *{lokasi}*.\n\nPosisi andalan: *{jabatan}* 💪\nKupon: {link}\nPeta lokasi: {maps}\nKopi panas & makan sudah siap menunggu. Hati-hati di jalan ya besok, makasih banyak! 🙏`
+    };
+
+    const STORAGE_KEY = 'kupon_rewang_vip_v2';
+
+    /* ================= STATE ================= */
+    let state = loadState();
+    let activeFilter = 'all';
+    let reminderMode = false;
+    let currentNextId = null;
+    let isScratchRevealed = false;
+    let hasScratchedAny = false;
+    let isDrawing = false;
+    let lastCanvasW = 0;
+    let lastCanvasH = 0;
+    let audioCtx = null;
+    let currentGreetingSeed = Math.floor(Math.random() * 1000);
+    let lastSendUndo = null;
+    let activeModalJsonFilename = 'data.json';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const mergedSettings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {});
+          if (!mergedSettings.baseUrl || !mergedSettings.baseUrl.trim()) mergedSettings.baseUrl = DEFAULT_BASE_URL;
+          if (!mergedSettings.linkMode) mergedSettings.linkMode = 'short';
+          if (!mergedSettings.greetingMode) mergedSettings.greetingMode = 'auto';
+          const contacts = Array.isArray(parsed.contacts) ? parsed.contacts.map(c => Object.assign({ note: '', sentAt: '', reminded: false, shift: '' }, c)) : [];
+          return {
+            settings: mergedSettings,
+            roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : JSON.parse(JSON.stringify(DEFAULT_ROLES)),
+            contacts,
+            configDirty: Boolean(parsed.configDirty)
+          };
+        }
+      } catch (e) {}
+      return {
+        settings: Object.assign({}, DEFAULT_SETTINGS),
+        roles: JSON.parse(JSON.stringify(DEFAULT_ROLES)),
+        contacts: [],
+        configDirty: false
+      };
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('⚠️ Gagal menyimpan data lokal (memori penuh atau dibatasi). Segera backup JSON!');
+      }
+      updateDirtyBanner();
+    }
+
+    function markConfigDirty() {
+      state.configDirty = true;
+      updateDirtyBanner();
+    }
+
+    function updateDirtyBanner() {
+      const b = document.getElementById('configDirtyBanner');
+      if (!b) return;
+      b.classList.toggle('show', Boolean(state.configDirty && (state.settings.linkMode === 'short')));
+    }
+
+    /* ================= HELPERS ================= */
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2700);
+    }
+
+    function cleanPhone(raw) {
+      let p = String(raw || '').replace(/[^0-9]/g, '');
+      if (p.startsWith('0')) p = '62' + p.slice(1);
+      else if (p.startsWith('8')) p = '62' + p;
+      return p;
+    }
+
+    function isSafeHttpUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      return /^https?:\/\/[^\s]+$/i.test(url.trim());
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function encShort(str) {
+      return encodeURIComponent(String(str || '')).replace(/%20/g, '+');
+    }
+
+    function getShortRoleCode(id) {
+      const s = String(id || 'inti');
+      return s.startsWith('role_') ? s.slice(5) : s;
+    }
+
+    function makeSlugRoleId(title) {
+      const base = String(title || 'jabatan').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 14) || 'tim';
+      let id = base;
+      let n = 2;
+      while (state.roles.some(r => r.id.toLowerCase() === id || getShortRoleCode(r.id).toLowerCase() === id)) {
+        id = base.slice(0, 11) + n;
+        n++;
+      }
+      return id;
+    }
+
+    function formatShortTime(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${d.getDate()} ${months[d.getMonth()]} ${hh}:${mm}`;
+      } catch (e) { return ''; }
+    }
+
+    function openExternalUrl(url) {
+      try {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (e) {
+        copyText(url, 'Gagal membuka tautan langsung — URL disalin ke clipboard.');
+      }
+    }
+
+    function encodeBase64Url(obj) {
+      try {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let bin = '';
+        bytes.forEach(b => bin += String.fromCharCode(b));
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      } catch (e) { return ''; }
+    }
+
+    /* Strict matching — NO loose substring .includes() */
+    function resolveRoleStrict(rolesArr, key) {
+      const list = Array.isArray(rolesArr) && rolesArr.length ? rolesArr : DEFAULT_ROLES;
+      if (key === undefined || key === null || key === '') return null;
+      const k = String(key).trim().toLowerCase();
+      let found = list.find(r =>
+        String(r.id).toLowerCase() === k ||
+        getShortRoleCode(r.id).toLowerCase() === k ||
+        ('role_' + k) === String(r.id).toLowerCase()
+      );
+      if (found) return found;
+      if (/^\d+$/.test(k)) {
+        const idx = parseInt(k, 10);
+        if (idx >= 0 && idx < list.length) return list[idx];
+      }
+      return list.find(r => String(r.title).trim().toLowerCase() === k) || null;
+    }
+
+    function getRoleById(id) {
+      return resolveRoleStrict(state.roles, id) || state.roles[0] || DEFAULT_ROLES[0];
+    }
+
+    function findRoleByExactTitle(title) {
+      if (!title) return null;
+      const q = title.trim().toLowerCase();
+      return state.roles.find(r => r.title.trim().toLowerCase() === q) || null;
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); } catch (e) { showToast('Gagal menyalin — salin manual dari kotak teks.'); }
+      document.body.removeChild(ta);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    /* ================= NAVIGATION & FULLSCREEN PREVIEW ================= */
+    function enterGuestPreview() {
+      document.body.classList.add('preview-fullscreen');
+      switchTab('kupon');
+      setTimeout(() => syncScratchCanvasSize(true), 60);
+    }
+    function exitGuestPreview() {
+      document.body.classList.remove('preview-fullscreen');
+      setTimeout(() => syncScratchCanvasSize(true), 60);
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const activeNav = btnEl || document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (activeNav) activeNav.classList.add('active');
+
+      if (tabId === 'kupon') {
+        renderTicket();
+        updateSampleLinkPreview();
+        setTimeout(() => syncScratchCanvasSize(true), 50);
+      } else if (tabId === 'kontak') {
+        renderContacts();
+      } else if (tabId === 'jabatan') {
+        renderRolesList();
+        syncEmojiHighlight();
+      } else if (tabId === 'pengaturan') {
+        updateSampleLinkPreview();
+      }
+    }
+
+    /* ================= TICKET RENDER & SCRATCH (RESIZE-SAFE) ================= */
+    function renderTicket() {
+      const role = getRoleById(document.getElementById('testRoleSelect').value);
+      const guestName = document.getElementById('testName').value.trim() || 'Teman Andalan';
+      const mapsSafe = isSafeHttpUrl(state.settings.maps) ? state.settings.maps.trim() : '';
+
+      document.getElementById('tkGuestName').textContent = guestName;
+      document.getElementById('tkEmoji').textContent = role.emoji || '⭐';
+      document.getElementById('tkRoleTitle').textContent = role.title;
+      document.getElementById('tkRoleDesc').textContent = role.desc || '';
+      document.getElementById('tkDate').textContent = state.settings.date || '-';
+      document.getElementById('tkTime').textContent = state.settings.time || '-';
+      document.getElementById('tkLocation').textContent = state.settings.location || '-';
+      document.getElementById('tkFooter').textContent = `Terima kasih banyak atas bantuan tenaga & doanya — ${state.settings.host || 'Tuan Rumah Unduh Mantu'} 🙏`;
+      document.getElementById('tkFacilities').innerHTML = (role.facilities || []).map(f => `<span class="fac-chip">${escapeHtml(f)}</span>`).join('');
+      document.getElementById('tkMapsWrap').innerHTML = mapsSafe
+        ? `<a class="maps-btn" href="${escapeHtml(mapsSafe)}" target="_blank" rel="noopener noreferrer">🗺️ Buka Petunjuk Lokasi (Google Maps)</a>`
+        : '';
+
+      requestAnimationFrame(() => syncScratchCanvasSize(true));
+    }
+
+    function drawFoilSurface(ctx, w, h) {
+      ctx.globalCompositeOperation = 'source-over';
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#c8922d');
+      grad.addColorStop(0.28, '#f7dd94');
+      grad.addColorStop(0.52, '#d49d35');
+      grad.addColorStop(0.78, '#fae3a2');
+      grad.addColorStop(1, '#a9751b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = 2;
+      for (let x = -h; x < w + h; x += 18) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + h, h); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(84, 52, 6, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.strokeRect(10, 10, w - 20, h - 20);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#472c02';
+      ctx.textAlign = 'center';
+      ctx.font = '800 18px system-ui, -apple-system, sans-serif';
+      ctx.fillText('✨ GOSOK DI SINI ✨', w / 2, h / 2 - 6);
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = 'rgba(71, 44, 2, 0.85)';
+      ctx.fillText('Buka Jabatan & Fasilitas VIP Rewang-mu', w / 2, h / 2 + 18);
+    }
+
+    function syncScratchCanvasSize(allowResize) {
+      const box = document.getElementById('scratchBox');
+      const canvas = document.getElementById('scratchCanvas');
+      if (!box || !canvas || box.offsetWidth === 0) return;
+      if (isScratchRevealed) { canvas.classList.add('revealed'); return; }
+
+      const w = Math.round(box.offsetWidth);
+      const h = Math.round(box.offsetHeight);
+      if (lastCanvasW > 0 && lastCanvasH > 0) {
+        const dw = Math.abs(w - lastCanvasW);
+        const dh = Math.abs(h - lastCanvasH);
+        if (!allowResize && dw < 4) return;
+        if (dw < 4 && dh < 6) return;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let snapshot = null;
+      if (hasScratchedAny && lastCanvasW > 0 && lastCanvasH > 0) {
+        snapshot = document.createElement('canvas');
+        snapshot.width = canvas.width;
+        snapshot.height = canvas.height;
+        snapshot.getContext('2d').drawImage(canvas, 0, 0);
+      }
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      lastCanvasW = w;
+      lastCanvasH = h;
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.classList.remove('revealed');
+      if (snapshot) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(snapshot, 0, 0, snapshot.width, snapshot.height, 0, 0, w, h);
+      } else {
+        drawFoilSurface(ctx, w, h);
+      }
+    }
+
+    function resetScratchCard() {
+      isScratchRevealed = false;
+      hasScratchedAny = false;
+      lastCanvasW = 0;
+      lastCanvasH = 0;
+      document.getElementById('scratchPct').textContent = 'Digosok: 0%';
+      document.getElementById('scratchFill').style.width = '0%';
+      document.getElementById('btnConfirmHadir').classList.remove('pulse');
+      document.getElementById('scratchPrompt').textContent = '👇 Gosok lapisan emas di bawah ini untuk melihat jabatan & fasilitas VIP-mu!';
+      document.getElementById('btnInstantGuest').style.display = 'inline';
+      syncScratchCanvasSize(true);
+    }
+
+    function setupScratchEvents() {
+      const canvas = document.getElementById('scratchCanvas');
+      let moveCount = 0;
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+      function scratchAt(pos) {
+        if (isScratchRevealed) return;
+        hasScratchedAny = true;
+        const dpr = canvas.width / Math.max(1, canvas.offsetWidth);
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        moveCount++;
+        if (moveCount % 6 === 0) checkScratchProgress();
+      }
+      function stopDraw() { if (isDrawing) { isDrawing = false; checkScratchProgress(); } }
+
+      if (window.PointerEvent) {
+        canvas.addEventListener('pointerdown', (e) => {
+          if (isScratchRevealed) return;
+          isDrawing = true;
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          scratchAt(getPos(e));
+        });
+        canvas.addEventListener('pointermove', (e) => { if (isDrawing && !isScratchRevealed) scratchAt(getPos(e)); });
+        canvas.addEventListener('pointerup', stopDraw);
+        canvas.addEventListener('pointercancel', stopDraw);
+      } else {
+        canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratchAt(getPos(e)); });
+        window.addEventListener('mouseup', stopDraw);
+        canvas.addEventListener('mousemove', (e) => { if (isDrawing) scratchAt(getPos(e)); });
+        canvas.addEventListener('touchstart', (e) => { if (isScratchRevealed) return; e.preventDefault(); isDrawing = true; scratchAt(getPos(e)); }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { if (!isDrawing || isScratchRevealed) return; e.preventDefault(); scratchAt(getPos(e)); }, { passive: false });
+        canvas.addEventListener('touchend', stopDraw);
+        canvas.addEventListener('touchcancel', stopDraw);
+      }
+      window.addEventListener('blur', stopDraw);
+    }
+
+    function checkScratchProgress() {
+      if (isScratchRevealed) return;
+      const canvas = document.getElementById('scratchCanvas');
+      if (canvas.width === 0 || canvas.height === 0) return;
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0, total = 0;
+      for (let i = 3; i < data.length; i += 64) { total++; if (data[i] < 128) cleared++; }
+      const pct = Math.min(100, Math.round((cleared / (total || 1)) * 100));
+      document.getElementById('scratchPct').textContent = `Digosok: ${pct}%`;
+      document.getElementById('scratchFill').style.width = pct + '%';
+      if (pct >= 42) revealScratchInstant();
+    }
+
+    function revealScratchInstant() {
+      if (isScratchRevealed) return;
+      isScratchRevealed = true;
+      document.getElementById('scratchCanvas').classList.add('revealed');
+      document.getElementById('scratchPct').textContent = 'Terbuka: 100% 🎉';
+      document.getElementById('scratchFill').style.width = '100%';
+      document.getElementById('scratchPrompt').textContent = '🎉 Selamat! Tiket VIP Rewang kamu resmi aktif!';
+      document.getElementById('btnInstantGuest').style.display = 'none';
+      document.getElementById('btnConfirmHadir').classList.add('pulse');
+      launchConfetti();
+      playCelebrationChime();
+      try { if (navigator.vibrate) navigator.vibrate([20, 30, 40]); } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const colors = ['#f5d78e', '#d9a441', '#25d366', '#ffffff', '#ff7b7b', '#56ccf2'];
+      const pieces = Array.from({ length: 90 }, (_, i) => ({
+        x: c.width / 2 + (Math.random() - 0.5) * 140,
+        y: c.height * 0.36,
+        vx: (Math.random() - 0.5) * 11,
+        vy: (Math.random() - 1.15) * 11,
+        size: 5 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[i % colors.length],
+        life: 1
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        let alive = false;
+        pieces.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.rot += p.vrot; p.life -= 0.011;
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65); ctx.restore();
+        });
+        if (alive) requestAnimationFrame(frame); else ctx.clearRect(0, 0, c.width, c.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function playCelebrationChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = freq;
+          const t = audioCtx.currentTime + idx * 0.085;
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.11, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    function confirmGuestWa(isComing) {
+      const name = document.getElementById('testName').value.trim() || 'Teman Andalan';
+      const role = getRoleById(document.getElementById('testRoleSelect').value);
+      const targetPhone = cleanPhone(state.settings.hostWa);
+      const timeInfo = state.settings.time ? ` (jadwal: ${state.settings.time})` : '';
+      const text = isComing
+        ? `Assalamualaikum! Saya *${name}* sudah gosok kupon VIP Rewang dan kebagian tugas *${role.title}* ${role.emoji}${timeInfo}. InsyaAllah siap merapat bantu acara unduh mantu! 🙌`
+        : `Assalamualaikum! Saya *${name}* sudah terima kupon rewang unduh mantunya. Mohon maaf banget belum bisa merapat karena ada halangan, semoga acaranya berjalan lancar dan berkah selalu ya! 🙏`;
+      if (!targetPhone || targetPhone.length < 9) {
+        copyText(text, 'Nomor WA Anda belum diisi di Pengaturan — teks disalin!');
+        return;
+      }
+      openExternalUrl(`https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`);
+    }
+
+    /* ================= SHORT / MEDIUM / FULL LINK & GREETING ENGINE ================= */
+    function normalizeBaseUrl() {
+      let base = (state.settings.baseUrl || '').trim();
+      if (!base) base = DEFAULT_BASE_URL;
+      base = base.replace(/[?#].*$/, '');
+      if (!/\.html?$/i.test(base) && !base.endsWith('/')) base += '/';
+      return base;
+    }
+
+    function buildPersonalUrl(name, roleObj, customShift) {
+      const base = normalizeBaseUrl();
+      const mode = state.settings.linkMode || 'short';
+      const shiftClean = (customShift || '').trim();
+
+      if (mode === 'short') {
+        let q = `?n=${encShort(name)}&r=${encShort(getShortRoleCode(roleObj.id))}`;
+        if (shiftClean) q += `&t=${encShort(shiftClean)}`;
+        return base + q;
+      }
+      if (mode === 'medium') {
+        // Clean ASCII-safe query — NO raw emoji in URL (prevents WA link truncation)
+        let q = `?n=${encShort(name)}&j=${encShort(roleObj.title)}`;
+        if (shiftClean) q += `&t=${encShort(shiftClean)}`;
+        return base + q;
+      }
+      const payload = {
+        e: roleObj.emoji, j: roleObj.title, d: roleObj.desc, f: roleObj.facilities,
+        dt: state.settings.date, tm: shiftClean || state.settings.time,
+        loc: state.settings.location, mp: isSafeHttpUrl(state.settings.maps) ? state.settings.maps.trim() : '',
+        hs: state.settings.host, wa: cleanPhone(state.settings.hostWa)
+      };
+      return `${base}?nama=${encodeURIComponent(name)}&p=${encodeBase64Url(payload)}`;
+    }
+
+    function pickGreeting(tplText) {
+      const mode = state.settings.greetingMode || 'auto';
+      if (mode === 'off') return '';
+      let isJawa = false;
+      if (mode === 'jw') isJawa = true;
+      else if (mode === 'auto') {
+        isJawa = /\b(nyuwun|sugeng|kober|piye|matur\s*nuwun|njaluk|wiwit|sakdurunge)\b/i.test(tplText || '');
+      }
+      const pool = isJawa ? GREETINGS_JW : GREETINGS_ID;
+      return pool[Math.abs(currentGreetingSeed) % pool.length];
+    }
+
+    function rerollGreeting() {
+      currentGreetingSeed = Math.floor(Math.random() * 10000);
+      renderContacts();
+      showToast('Sapaan pembuka diacak!');
+    }
+
+    function buildWaMessage(name, roleObj, customShift, forReminder) {
+      let tpl = forReminder ? (state.settings.reminderTpl || DEFAULT_SETTINGS.reminderTpl) : (state.settings.template || TEMPLATES.akrab);
+      const link = buildPersonalUrl(name, roleObj, customShift);
+      const mapsSafe = isSafeHttpUrl(state.settings.maps) ? state.settings.maps.trim() : '';
+      const sapaan = pickGreeting(tpl);
+
+      // Remove lines containing {maps} cleanly when no maps URL is configured
+      if (!mapsSafe) {
+        tpl = tpl.split('\n').filter(line => !line.includes('{maps}')).join('\n');
+      }
+
+      return tpl
+        .split('{nama}').join(name)
+        .split('{jabatan}').join(`${roleObj.emoji} ${roleObj.title}`)
+        .split('{tanggal}').join(state.settings.date || '')
+        .split('{jam}').join(customShift || state.settings.time || '')
+        .split('{lokasi}').join(state.settings.location || '')
+        .split('{maps}').join(mapsSafe)
+        .split('{link}').join(link)
+        .split('{sapaan}').join(sapaan)
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function updateSampleLinkPreview() {
+      const nameEl = document.getElementById('testName');
+      const roleSel = document.getElementById('testRoleSelect');
+      if (!nameEl || !roleSel || !state.roles.length) return;
+      const sampleName = nameEl.value.trim() || 'Mas Budi';
+      const roleObj = getRoleById(roleSel.value);
+      const url = buildPersonalUrl(sampleName, roleObj, '');
+      const html = `${escapeHtml(url)}<small>Panjang link: <b>${url.length} karakter</b></small>`;
+      const qBox = document.getElementById('quickLinkPreview');
+      const sBox = document.getElementById('settingsLinkPreview');
+      if (qBox) qBox.innerHTML = html;
+      if (sBox) sBox.innerHTML = html;
+    }
+
+    function copySampleMessage() {
+      const name = document.getElementById('testName').value.trim() || 'Mas Budi';
+      const role = getRoleById(document.getElementById('testRoleSelect').value);
+      const url = buildPersonalUrl(name, role, '');
+      copyText(buildWaMessage(name, role, '', false), `Teks WA disalin! (link ${url.length} karakter)`);
+    }
+
+    /* ================= CUSTOM ROLES MANAGER ================= */
+    function initEmojiPicker() {
+      document.getElementById('emojiPicker').innerHTML = EMOJI_CHOICES.map(em =>
+        `<button type="button" class="emoji-chip" data-em="${em}" onclick="pickEmoji('${em}')">${em}</button>`
+      ).join('');
+      syncEmojiHighlight();
+    }
+
+    function syncEmojiHighlight() {
+      const cur = (document.getElementById('roleEmoji').value || '').trim();
+      document.querySelectorAll('.emoji-chip').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-em') === cur);
+      });
+    }
+
+    function pickEmoji(em) {
+      document.getElementById('roleEmoji').value = em;
+      syncEmojiHighlight();
+    }
+
+    function populateRoleDropdowns() {
+      const opts = state.roles.map(r => `<option value="${r.id}">${escapeHtml(r.emoji + ' ' + r.title)}</option>`).join('');
+
+      const testSel = document.getElementById('testRoleSelect');
+      const prevTest = testSel.value;
+      testSel.innerHTML = opts;
+      if (state.roles.some(r => r.id === prevTest)) testSel.value = prevTest;
+
+      const cSel = document.getElementById('cRole');
+      const prevC = cSel.value;
+      cSel.innerHTML = opts + `<option value="__NEW__">➕ + Ketik Jabatan Baru Langsung...</option>`;
+      if (state.roles.some(r => r.id === prevC)) cSel.value = prevC;
+
+      const ecSel = document.getElementById('ecRole');
+      if (ecSel) ecSel.innerHTML = opts;
+    }
+
+    function saveRole() {
+      const editId = document.getElementById('editRoleId').value;
+      const emoji = document.getElementById('roleEmoji').value.trim() || '⭐';
+      const title = document.getElementById('roleTitle').value.trim();
+      const desc = document.getElementById('roleDesc').value.trim() || 'Tim andalan acara unduh mantu!';
+      const facilities = document.getElementById('roleFacilities').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!title) { showToast('Nama jabatan wajib diisi!'); return; }
+
+      if (editId) {
+        const idx = state.roles.findIndex(r => r.id === editId);
+        if (idx >= 0) {
+          state.roles[idx] = { id: editId, emoji, title, desc, facilities: facilities.length ? facilities : ['☕ Kopi Aman', '🍽️ Makan Sepuasnya'] };
+        }
+        showToast('Jabatan diperbarui!');
+      } else {
+        state.roles.push({ id: makeSlugRoleId(title), emoji, title, desc, facilities: facilities.length ? facilities : ['☕ Kopi Aman', '🍽️ Makan Sepuasnya'] });
+        showToast('Jabatan baru ditambahkan!');
+      }
+      markConfigDirty();
+      persistState();
+      resetRoleForm();
+      populateRoleDropdowns();
+      renderRolesList();
+      renderTicket();
+      updateSampleLinkPreview();
+    }
+
+    function editRole(id) {
+      const r = state.roles.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('editRoleId').value = r.id;
+      document.getElementById('roleEmoji').value = r.emoji;
+      document.getElementById('roleTitle').value = r.title;
+      document.getElementById('roleDesc').value = r.desc;
+      document.getElementById('roleFacilities').value = (r.facilities || []).join(', ');
+      document.getElementById('roleFormHeading').textContent = '✏️ Edit Jabatan Custom';
+      document.getElementById('cancelRoleEditBtn').style.display = 'inline-flex';
+      syncEmojiHighlight();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetRoleForm() {
+      document.getElementById('editRoleId').value = '';
+      document.getElementById('roleEmoji').value = '☕';
+      document.getElementById('roleTitle').value = '';
+      document.getElementById('roleDesc').value = '';
+      document.getElementById('roleFacilities').value = '☕ Kopi Panas Sepuasnya, 🍽️ Makan Bebas, 🍪 Cemilan Aman, 🤲 Doa Lancar Rezeki';
+      document.getElementById('roleFormHeading').textContent = '➕ Tambah Jabatan Custom';
+      document.getElementById('cancelRoleEditBtn').style.display = 'none';
+      syncEmojiHighlight();
+    }
+
+    function deleteRole(id) {
+      if (state.roles.length <= 1) { showToast('Minimal harus tersisa 1 jabatan!'); return; }
+      if (!confirm('Hapus jabatan ini? Kontak yang memakainya akan dipindahkan ke jabatan pertama.')) return;
+      state.roles = state.roles.filter(r => r.id !== id);
+      const fallbackId = state.roles[0].id;
+      state.contacts.forEach(c => { if (c.roleId === id) c.roleId = fallbackId; });
+      markConfigDirty();
+      persistState();
+      populateRoleDropdowns();
+      renderRolesList();
+      renderContacts();
+      updateSampleLinkPreview();
+      showToast('Jabatan dihapus.');
+    }
+
+    function restoreDefaultRoles() {
+      if (!confirm('Kembalikan daftar jabatan ke 6 preset bawaan?')) return;
+      state.roles = JSON.parse(JSON.stringify(DEFAULT_ROLES));
+      markConfigDirty();
+      persistState();
+      populateRoleDropdowns();
+      renderRolesList();
+      updateSampleLinkPreview();
+      showToast('Jabatan bawaan dipulihkan!');
+    }
+
+    function testRoleOnCoupon(roleId) {
+      document.getElementById('testRoleSelect').value = roleId;
+      switchTab('kupon');
+      resetScratchCard();
+      showToast('Jabatan siap dites — gosok kuponnya!');
+    }
+
+    function renderRolesList() {
+      document.getElementById('roleCount').textContent = state.roles.length;
+      document.getElementById('rolesList').innerHTML = state.roles.map(r => `
+        <div class="role-card">
+          <div class="role-card-head">
+            <div class="role-card-ico">${escapeHtml(r.emoji)}</div>
+            <div class="role-card-info">
+              <strong>${escapeHtml(r.title)}</strong>
+              <small>${escapeHtml(r.desc)} <span style="opacity:.6;">(?r=${escapeHtml(getShortRoleCode(r.id))})</span></small>
+            </div>
+          </div>
+          <div class="role-card-facs">${(r.facilities || []).map(f => `<span class="mini-tag">${escapeHtml(f)}</span>`).join('')}</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-gold btn-sm" onclick="testRoleOnCoupon('${r.id}')">🎟️ Tes</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="editRole('${r.id}')">✏️ Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteRole('${r.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ================= CONTACTS & WA QUEUE ================= */
+    function onContactRoleSelectChange() {
+      document.getElementById('inlineRoleBox').style.display = document.getElementById('cRole').value === '__NEW__' ? 'block' : 'none';
+    }
+
+    function addSingleContact() {
+      const name = document.getElementById('cName').value.trim();
+      const phone = cleanPhone(document.getElementById('cPhone').value);
+      let roleId = document.getElementById('cRole').value;
+      const shift = document.getElementById('cShift').value.trim();
+      const note = document.getElementById('cNote').value.trim();
+
+      if (!name) { showToast('Nama teman wajib diisi!'); return; }
+      if (phone.length < 9) { showToast('Nomor WA minimal 9 digit!'); return; }
+
+      const dup = state.contacts.find(c => c.phone === phone);
+      if (dup && !confirm(`Nomor +${phone} sudah ada atas nama "${dup.name}". Tetap tambahkan duplikat?`)) return;
+
+      if (roleId === '__NEW__') {
+        const qTitle = document.getElementById('quickRoleTitle').value.trim();
+        if (!qTitle) { showToast('Ketik nama jabatan barunya dulu!'); return; }
+        const newRole = {
+          id: makeSlugRoleId(qTitle),
+          emoji: document.getElementById('quickRoleEmoji').value.trim() || '🔥',
+          title: qTitle,
+          desc: document.getElementById('quickRoleDesc').value.trim() || 'Tim andalan spesial acara unduh mantu!',
+          facilities: ['☕ Kopi Panas Aman', '🍽️ Makan Sepuasnya', '🍪 Cemilan Aman', '🤲 Doa Lancar Rezeki']
+        };
+        state.roles.push(newRole);
+        roleId = newRole.id;
+        markConfigDirty();
+        document.getElementById('quickRoleTitle').value = '';
+        document.getElementById('quickRoleDesc').value = '';
+        document.getElementById('inlineRoleBox').style.display = 'none';
+        populateRoleDropdowns();
+      }
+
+      state.contacts.push({
+        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name, phone, roleId, shift, note, status: 'belum', reminded: false, sentAt: ''
+      });
+
+      document.getElementById('cName').value = '';
+      document.getElementById('cPhone').value = '';
+      document.getElementById('cShift').value = '';
+      document.getElementById('cNote').value = '';
+      persistState();
+      renderContacts();
+      showToast(`${name} masuk ke antrean!`);
+    }
+
+    function importBulkContacts() {
+      const raw = document.getElementById('bulkInput').value.trim();
+      const reportBox = document.getElementById('bulkReportBox');
+      if (!raw) { showToast('Tempel daftar teman terlebih dahulu.'); return; }
+      const randomize = document.getElementById('bulkRandomRole').checked;
+      const lines = raw.split('\n');
+      const existingPhones = new Set(state.contacts.map(c => c.phone));
+
+      let added = 0, duplicates = 0, rolesCreated = 0;
+      const errors = [];
+      const dupList = [];
+
+      lines.forEach((origLine, i) => {
+        const line = origLine.trim();
+        if (!line) return;
+        const lineNo = i + 1;
+
+        let parts;
+        if (line.includes('\t')) parts = line.split('\t');
+        else if (line.includes(';')) parts = line.split(';');
+        else if (line.includes('|')) parts = line.split('|');
+        else parts = line.split(',');
+
+        parts = parts.map(s => s.trim());
+        if (parts.length < 2) {
+          errors.push(`Baris ${lineNo}: pemisah kurang (butuh Nama, Nomor WA)`);
+          return;
+        }
+        const name = parts[0];
+        const phone = cleanPhone(parts[1]);
+        // Keep commas inside role title safely by joining columns 2..end
+        const roleTxt = parts.length >= 3 ? parts.slice(2).join(', ').trim() : '';
+
+        if (!name) { errors.push(`Baris ${lineNo}: nama kosong`); return; }
+        if (phone.length < 9) { errors.push(`Baris ${lineNo}: nomor WA "${parts[1]}" tidak valid`); return; }
+        if (existingPhones.has(phone)) { duplicates++; dupList.push(`${name} (+${phone})`); return; }
+
+        let roleId = state.roles[0].id;
+        if (roleTxt) {
+          let found = findRoleByExactTitle(roleTxt);
+          if (!found) {
+            found = {
+              id: makeSlugRoleId(roleTxt),
+              emoji: EMOJI_CHOICES[(state.roles.length + i) % EMOJI_CHOICES.length],
+              title: roleTxt,
+              desc: 'Tim andalan spesial untuk menyukseskan acara unduh mantu!',
+              facilities: ['☕ Kopi Panas Aman', '🍽️ Makan Sepuasnya', '🍪 Cemilan Aman', '🤲 Doa Lancar Rezeki']
+            };
+            state.roles.push(found);
+            rolesCreated++;
+          }
+          roleId = found.id;
+        } else if (randomize) {
+          roleId = state.roles[Math.floor(Math.random() * state.roles.length)].id;
+        }
+
+        existingPhones.add(phone);
+        state.contacts.push({
+          id: 'c_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+          name, phone, roleId, shift: '', note: '', status: 'belum', reminded: false, sentAt: ''
+        });
+        added++;
+      });
+
+      if (rolesCreated > 0) markConfigDirty();
+      if (added > 0) {
+        persistState();
+        populateRoleDropdowns();
+        renderContacts();
+        if (errors.length === 0) document.getElementById('bulkInput').value = '';
+      }
+
+      const summary = [
+        `✅ Berhasil ditambah: ${added} kontak` + (rolesCreated ? ` (+${rolesCreated} jabatan baru)` : ''),
+        duplicates ? `⚠️ Duplikat dilewati: ${duplicates} (${dupList.slice(0, 5).join(', ')}${dupList.length > 5 ? '...' : ''})` : '',
+        errors.length ? `❌ Gagal diproses (${errors.length}):\n- ${errors.slice(0, 6).join('\n- ')}${errors.length > 6 ? '\n- ...' : ''}` : ''
+      ].filter(Boolean).join('\n');
+
+      reportBox.textContent = summary;
+      reportBox.classList.add('show');
+      showToast(added > 0 ? `Berhasil impor ${added} kontak!` : 'Tidak ada kontak baru yang masuk.');
+    }
+
+    function openEditContact(id) {
+      const c = state.contacts.find(x => x.id === id);
+      if (!c) return;
+      populateRoleDropdowns();
+      document.getElementById('ecId').value = c.id;
+      document.getElementById('ecName').value = c.name;
+      document.getElementById('ecPhone').value = c.phone;
+      document.getElementById('ecRole').value = getRoleById(c.roleId).id;
+      document.getElementById('ecStatus').value = c.status;
+      document.getElementById('ecShift').value = c.shift || '';
+      document.getElementById('ecNote').value = c.note || '';
+      document.getElementById('ecSentMeta').textContent = c.sentAt ? `Terakhir diklik kirim: ${formatShortTime(c.sentAt)}` : 'Belum pernah diklik kirim.';
+      openModal('editContactModal');
+    }
+
+    function saveEditedContact() {
+      const id = document.getElementById('ecId').value;
+      const c = state.contacts.find(x => x.id === id);
+      if (!c) return;
+      const newName = document.getElementById('ecName').value.trim();
+      const newPhone = cleanPhone(document.getElementById('ecPhone').value);
+      if (!newName) { showToast('Nama tidak boleh kosong!'); return; }
+      if (newPhone.length < 9) { showToast('Nomor WA tidak valid!'); return; }
+
+      const dup = state.contacts.find(x => x.id !== id && x.phone === newPhone);
+      if (dup && !confirm(`Nomor +${newPhone} sudah dipakai "${dup.name}". Tetap simpan?`)) return;
+
+      c.name = newName;
+      c.phone = newPhone;
+      c.roleId = document.getElementById('ecRole').value;
+      c.status = document.getElementById('ecStatus').value;
+      c.shift = document.getElementById('ecShift').value.trim();
+      c.note = document.getElementById('ecNote').value.trim();
+      persistState();
+      renderContacts();
+      closeModal('editContactModal');
+      showToast('Data kontak diperbarui!');
+    }
+
+    function toggleReminderMode() {
+      reminderMode = !reminderMode;
+      activeFilter = 'all';
+      document.getElementById('sendModeLabel').textContent = reminderMode ? 'Mode: Pengingat H-1 (Siap Hadir)' : 'Mode: Kirim Undangan Rewang';
+      document.getElementById('sendModeHint').textContent = reminderMode
+        ? 'Hanya menampilkan teman Siap Hadir dengan template pengingat H-1.'
+        : 'Mengirim ajakan + link kupon gosok ke teman.';
+      document.getElementById('toggleReminderBtn').textContent = reminderMode ? '🎟️ Undangan' : '🔔 Pengingat H-1';
+      document.getElementById('bulkResetActionBtn').textContent = reminderMode ? '↺ Reset Pengingat' : '↺ Reset Menunggu';
+      renderContacts();
+    }
+
+    function runBulkResetAction() {
+      if (reminderMode) {
+        if (!confirm('Reset tanda "sudah diingatkan" pada semua teman Siap Hadir?')) return;
+        state.contacts.forEach(c => { if (c.status === 'hadir') c.reminded = false; });
+        persistState(); renderContacts(); showToast('Status pengingat direset!');
+      } else {
+        const count = state.contacts.filter(c => c.status === 'menunggu').length;
+        if (!count) { showToast('Tidak ada kontak berstatus Menunggu.'); return; }
+        if (!confirm(`Kembalikan ${count} kontak berstatus "Menunggu" menjadi "Belum Kirim"?`)) return;
+        state.contacts.forEach(c => { if (c.status === 'menunggu') { c.status = 'belum'; c.sentAt = ''; } });
+        persistState(); renderContacts(); showToast(`${count} kontak dikembalikan ke Belum Kirim.`);
+      }
+    }
+
+    function setContactFilter(filter) {
+      activeFilter = filter;
+      renderContacts();
+    }
+
+    function updateContactRole(id, newRoleId) {
+      const c = state.contacts.find(x => x.id === id);
+      if (!c) return;
+      c.roleId = newRoleId; persistState(); renderContacts();
+    }
+
+    function updateContactStatus(id, newStatus) {
+      const c = state.contacts.find(x => x.id === id);
+      if (!c) return;
+      c.status = newStatus; persistState(); renderContacts();
+    }
+
+    function deleteContact(id) {
+      if (!confirm('Hapus teman ini dari daftar?')) return;
+      state.contacts = state.contacts.filter(x => x.id !== id);
+      persistState(); renderContacts();
+    }
+
+    function previewContactTicket(id) {
+      const c = state.contacts.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('testName').value = c.name;
+      document.getElementById('testRoleSelect').value = getRoleById(c.roleId).id;
+      switchTab('kupon'); resetScratchCard();
+    }
+
+    function copyContactLink(id) {
+      const c = state.contacts.find(x => x.id === id);
+      if (!c) return;
+      const url = buildPersonalUrl(c.name, getRoleById(c.roleId), c.shift);
+      copyText(url, `Link ${c.name} disalin (${url.length} karakter)!`);
+    }
+
+    function sendWaToContact(id) {
+      const c = state.contacts.find(x => x.id === id);
+      if (!c) return;
+      const role = getRoleById(c.roleId);
+      const msg = buildWaMessage(c.name, role, c.shift, reminderMode);
+      const url = `https://wa.me/${c.phone}?text=${encodeURIComponent(msg)}`;
+
+      lastSendUndo = { id: c.id, name: c.name, status: c.status, reminded: c.reminded, sentAt: c.sentAt };
+      if (reminderMode) c.reminded = true;
+      else if (c.status === 'belum') c.status = 'menunggu';
+      c.sentAt = new Date().toISOString();
+
+      persistState();
+      renderContacts();
+      showUndoBar(c.name);
+      openExternalUrl(url);
+    }
+
+    function showUndoBar(name) {
+      const bar = document.getElementById('undoSendBar');
+      document.getElementById('undoSendText').textContent = `Terkirim ke ${name}? Kalau batal di WA, ketuk:`;
+      bar.classList.add('show');
+      clearTimeout(window._undoTimer);
+      window._undoTimer = setTimeout(() => bar.classList.remove('show'), 10000);
+    }
+
+    function undoLastSend() {
+      if (!lastSendUndo) return;
+      const c = state.contacts.find(x => x.id === lastSendUndo.id);
+      if (c) {
+        c.status = lastSendUndo.status;
+        c.reminded = lastSendUndo.reminded;
+        c.sentAt = lastSendUndo.sentAt;
+        persistState();
+        renderContacts();
+        showToast(`Status ${c.name} dikembalikan!`);
+      }
+      lastSendUndo = null;
+      document.getElementById('undoSendBar').classList.remove('show');
+    }
+
+    function copyRecapToClipboard() {
+      const hadir = state.contacts.filter(c => c.status === 'hadir');
+      if (!hadir.length) { showToast('Belum ada teman yang ditandai Siap Hadir.'); return; }
+      const grouped = {};
+      hadir.forEach(c => {
+        const r = getRoleById(c.roleId);
+        const key = `${r.emoji} ${r.title}`;
+        if (!grouped[key]) grouped[key] = [];
+        let label = c.name;
+        if (c.shift) label += ` (${c.shift})`;
+        if (c.note) label += ` — ${c.note}`;
+        grouped[key].push(label);
+      });
+      let out = `*REKAP TIM REWANG UNDUH MANTU*\n📅 ${state.settings.date}\n⏰ ${state.settings.time}\n📍 ${state.settings.location}\nTotal Siap Hadir: *${hadir.length} orang*\n`;
+      Object.keys(grouped).forEach(k => {
+        out += `\n*${k} (${grouped[k].length}):*\n`;
+        grouped[k].forEach((n, i) => { out += `${i + 1}. ${n}\n`; });
+      });
+      copyText(out.trim(), `Rekap ${hadir.length} orang disalin!`);
+    }
+
+    function renderFilterPills() {
+      const wrap = document.getElementById('filterPills');
+      const pills = reminderMode
+        ? [
+            { id: 'all', lbl: 'Semua Siap Hadir' },
+            { id: 'pending_rem', lbl: 'Belum Diingatkan' },
+            { id: 'done_rem', lbl: 'Sudah Diingatkan' }
+          ]
+        : [
+            { id: 'all', lbl: 'Semua' },
+            { id: 'belum', lbl: 'Belum Kirim' },
+            { id: 'menunggu', lbl: 'Menunggu' },
+            { id: 'hadir', lbl: 'Siap Hadir' },
+            { id: 'halangan', lbl: 'Halangan' }
+          ];
+      wrap.innerHTML = pills.map(p =>
+        `<button type="button" class="pill-btn ${activeFilter === p.id ? 'active' : ''}" onclick="setContactFilter('${p.id}')">${p.lbl}</button>`
+      ).join('');
+    }
+
+    function renderContacts() {
+      const total = state.contacts.length;
+      const belum = state.contacts.filter(c => c.status === 'belum').length;
+      const menunggu = state.contacts.filter(c => c.status === 'menunggu').length;
+      const hadir = state.contacts.filter(c => c.status === 'hadir').length;
+      document.getElementById('stTotal').textContent = total;
+      document.getElementById('stBelum').textContent = belum;
+      document.getElementById('stMenunggu').textContent = menunggu;
+      document.getElementById('stHadir').textContent = hadir;
+
+      renderFilterPills();
+
+      let queuePool, doneCount;
+      if (reminderMode) {
+        const confirmed = state.contacts.filter(c => c.status === 'hadir');
+        queuePool = confirmed.filter(c => !c.reminded);
+        doneCount = confirmed.length - queuePool.length;
+        document.getElementById('nextUpProgress').textContent = `${doneCount} / ${confirmed.length} diingatkan`;
+        document.getElementById('nextUpBadge').textContent = '🔔 Pengingat H-1 Berikutnya';
+      } else {
+        queuePool = state.contacts.filter(c => c.status === 'belum');
+        doneCount = total - queuePool.length;
+        document.getElementById('nextUpProgress').textContent = `${doneCount} / ${total} terkirim`;
+        document.getElementById('nextUpBadge').textContent = '🚀 Antrean Berikutnya';
+      }
+
+      const nextCard = document.getElementById('nextUpCard');
+      if (queuePool.length > 0) {
+        const nextC = queuePool[0];
+        const r = getRoleById(nextC.roleId);
+        currentNextId = nextC.id;
+        nextCard.style.display = 'block';
+        document.getElementById('nextUpName').textContent = nextC.name;
+        document.getElementById('nextUpMeta').textContent = `+${nextC.phone} • ${r.emoji} ${r.title}`;
+        document.getElementById('nextUpPreview').textContent = buildWaMessage(nextC.name, r, nextC.shift, reminderMode);
+        document.getElementById('nextUpSendBtn').textContent = reminderMode ? `🔔 Kirim Pengingat ke ${nextC.name}` : `💬 Kirim Undangan ke ${nextC.name}`;
+      } else {
+        currentNextId = null; nextCard.style.display = 'none';
+      }
+
+      const q = (document.getElementById('contactSearch').value || '').trim().toLowerCase();
+      const filtered = state.contacts.filter(c => {
+        if (reminderMode) {
+          if (c.status !== 'hadir') return false;
+          if (activeFilter === 'pending_rem' && c.reminded) return false;
+          if (activeFilter === 'done_rem' && !c.reminded) return false;
+        } else if (activeFilter !== 'all' && c.status !== activeFilter) {
+          return false;
+        }
+        if (q) {
+          const rTitle = getRoleById(c.roleId).title.toLowerCase();
+          const match = c.name.toLowerCase().includes(q) || c.phone.includes(q) || rTitle.includes(q) || (c.note || '').toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById('contactsList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="hint" style="text-align:center; padding:18px 8px;">${total === 0 ? 'Belum ada kontak teman. Tambahkan di atas atau pakai Impor Massal.' : 'Tidak ada kontak pada filter ini.'}</div>`;
+        return;
+      }
+
+      const statusMeta = {
+        belum: { cls: 'st-belum', txt: 'Belum Kirim' },
+        menunggu: { cls: 'st-menunggu', txt: 'Menunggu' },
+        hadir: { cls: 'st-hadir', txt: 'Siap Hadir' },
+        halangan: { cls: 'st-halangan', txt: 'Halangan' }
+      };
+
+      const roleOpts = (selectedId) => {
+        const activeRoleId = getRoleById(selectedId).id;
+        return state.roles.map(r => `<option value="${r.id}" ${r.id === activeRoleId ? 'selected' : ''}>${escapeHtml(r.emoji + ' ' + r.title)}</option>`).join('');
+      };
+
+      listEl.innerHTML = filtered.map(c => {
+        const sm = statusMeta[c.status] || statusMeta.belum;
+        const metaParts = [];
+        if (c.shift) metaParts.push(`⏰ ${escapeHtml(c.shift)}`);
+        if (c.sentAt) metaParts.push(`🕒 ${escapeHtml(formatShortTime(c.sentAt))}`);
+        if (c.note) metaParts.push(`📝 ${escapeHtml(c.note)}`);
+        return `
+          <div class="contact-item">
+            <div class="contact-top">
+              <div>
+                <div class="contact-name">${escapeHtml(c.name)} ${c.reminded && reminderMode ? '✅' : ''}</div>
+                <div class="contact-phone">+${escapeHtml(c.phone)}</div>
+                ${metaParts.length ? `<div class="contact-meta">${metaParts.join(' • ')}</div>` : ''}
+              </div>
+              <span class="status-badge ${sm.cls}">${sm.txt}</span>
+            </div>
+            <div class="contact-controls">
+              <select onchange="updateContactRole('${c.id}', this.value)">${roleOpts(c.roleId)}</select>
+              <select onchange="updateContactStatus('${c.id}', this.value)">
+                <option value="belum" ${c.status === 'belum' ? 'selected' : ''}>⚪ Belum Kirim</option>
+                <option value="menunggu" ${c.status === 'menunggu' ? 'selected' : ''}>🟡 Menunggu Balas</option>
+                <option value="hadir" ${c.status === 'hadir' ? 'selected' : ''}>🟢 Siap Hadir</option>
+                <option value="halangan" ${c.status === 'halangan' ? 'selected' : ''}>🔴 Berhalangan</option>
+              </select>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-wa btn-sm" style="flex:1;" onclick="sendWaToContact('${c.id}')">${reminderMode ? '🔔 Pengingat' : '💬 Kirim WA'}</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="openEditContact('${c.id}')" aria-label="Edit kontak">✏️</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="copyContactLink('${c.id}')" aria-label="Salin link">🔗</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="previewContactTicket('${c.id}')" aria-label="Tes kupon">🎟️</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')" aria-label="Hapus">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ================= SETTINGS, CONFIG EXPORT & APK-SAFE BACKUP ================= */
+    function loadSettingsToForm() {
+      document.getElementById('setHost').value = state.settings.host || '';
+      document.getElementById('setHostWa').value = state.settings.hostWa || '';
+      document.getElementById('setDate').value = state.settings.date || '';
+      document.getElementById('setTime').value = state.settings.time || '';
+      document.getElementById('setLocation').value = state.settings.location || '';
+      document.getElementById('setMaps').value = state.settings.maps || '';
+      document.getElementById('setBaseUrl').value = state.settings.baseUrl || DEFAULT_BASE_URL;
+      document.getElementById('setLinkMode').value = state.settings.linkMode || 'short';
+      document.getElementById('setGreetingMode').value = state.settings.greetingMode || 'auto';
+      document.getElementById('setTemplate').value = state.settings.template || TEMPLATES.akrab;
+      document.getElementById('setReminderTpl').value = state.settings.reminderTpl || DEFAULT_SETTINGS.reminderTpl;
+      updateDirtyBanner();
+    }
+
+    function saveSettings(affectsPublicConfig) {
+      state.settings.host = document.getElementById('setHost').value;
+      state.settings.hostWa = document.getElementById('setHostWa').value;
+      state.settings.date = document.getElementById('setDate').value;
+      state.settings.time = document.getElementById('setTime').value;
+      state.settings.location = document.getElementById('setLocation').value;
+      state.settings.maps = document.getElementById('setMaps').value;
+      state.settings.baseUrl = document.getElementById('setBaseUrl').value;
+      state.settings.linkMode = document.getElementById('setLinkMode').value || 'short';
+      state.settings.greetingMode = document.getElementById('setGreetingMode').value || 'auto';
+      state.settings.template = document.getElementById('setTemplate').value;
+      state.settings.reminderTpl = document.getElementById('setReminderTpl').value;
+      if (affectsPublicConfig) markConfigDirty();
+      persistState();
+      renderTicket();
+      updateSampleLinkPreview();
+    }
+
+    function applyPresetTemplate(key) {
+      if (!TEMPLATES[key]) return;
+      document.getElementById('setTemplate').value = TEMPLATES[key];
+      saveSettings(false);
+      showToast('Template ' + key + ' diterapkan!');
+    }
+
+    function tryDownloadBlobAndShowModal(obj, filename, title, hintText) {
+      const jsonText = JSON.stringify(obj, null, 2);
+      activeModalJsonFilename = filename;
+
+      // Attempt delayed blob download (works in browsers; WebView APK may ignore silently)
+      try {
+        const blob = new Blob([jsonText], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } catch (e) {}
+
+      // Always show copy/share modal so APK users NEVER lose data!
+      document.getElementById('jsonModalTitle').textContent = title;
+      document.getElementById('jsonModalHint').textContent = hintText;
+      document.getElementById('jsonModalTextarea').value = jsonText;
+      document.getElementById('jsonModalTextarea').readOnly = true;
+      document.getElementById('jsonExportActions').style.display = 'flex';
+      document.getElementById('jsonImportActions').style.display = 'none';
+      document.getElementById('btnShareJson').style.display = (navigator.share ? 'inline-flex' : 'none');
+      openModal('jsonModal');
+    }
+
+    function copyJsonFromModal() {
+      copyText(document.getElementById('jsonModalTextarea').value, `Isi ${activeModalJsonFilename} disalin ke clipboard!`);
+    }
+
+    function shareJsonFromModal() {
+      const text = document.getElementById('jsonModalTextarea').value;
+      if (navigator.share) {
+        navigator.share({ title: activeModalJsonFilename, text }).catch(() => {});
+      }
+    }
+
+    function exportWebConfigJson() {
+      const publicConfig = {
+        settings: {
+          host: state.settings.host || DEFAULT_SETTINGS.host,
+          hostWa: cleanPhone(state.settings.hostWa || ''),
+          date: state.settings.date || DEFAULT_SETTINGS.date,
+          time: state.settings.time || DEFAULT_SETTINGS.time,
+          location: state.settings.location || DEFAULT_SETTINGS.location,
+          maps: isSafeHttpUrl(state.settings.maps) ? state.settings.maps.trim() : ''
+        },
+        roles: state.roles
+      };
+      state.configDirty = false;
+      persistState();
+      tryDownloadBlobAndShowModal(
+        publicConfig,
+        'config.json',
+        '📤 config.json (untuk GitHub Web)',
+        'Hanya berisi detail acara & jabatan custom (TANPA daftar kontak teman). Jika file tidak otomatis tersimpan di Download APK, ketuk Salin lalu tempel ke ~/kupon-rewang/config.json di Termux.'
+      );
+    }
+
+    function exportBackupJson() {
+      const fname = `backup_kupon_rewang_${new Date().toISOString().slice(0, 10)}.json`;
+      tryDownloadBlobAndShowModal(
+        state,
+        fname,
+        '💾 Backup Lengkap JSON',
+        'Berisi seluruh kontak, status hadir, jabatan custom, & pengaturan. Simpan file atau ketuk Salin Teks JSON lalu simpan di catatan/Termux.'
+      );
+    }
+
+    function applyImportedStateObject(parsed) {
+      if (!parsed || typeof parsed !== 'object') throw new Error('Format JSON tidak valid');
+      const mergedSettings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {});
+      if (!mergedSettings.baseUrl || !mergedSettings.baseUrl.trim()) mergedSettings.baseUrl = DEFAULT_BASE_URL;
+      if (!mergedSettings.linkMode) mergedSettings.linkMode = 'short';
+      if (!mergedSettings.greetingMode) mergedSettings.greetingMode = 'auto';
+      const contacts = Array.isArray(parsed.contacts)
+        ? parsed.contacts.map(c => Object.assign({ note: '', sentAt: '', reminded: false, shift: '' }, c))
+        : [];
+      state = {
+        settings: mergedSettings,
+        roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : JSON.parse(JSON.stringify(DEFAULT_ROLES)),
+        contacts,
+        configDirty: Boolean(parsed.configDirty)
+      };
+      persistState();
+      loadSettingsToForm();
+      populateRoleDropdowns();
+      renderRolesList();
+      renderContacts();
+      renderTicket();
+      updateSampleLinkPreview();
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applyImportedStateObject(JSON.parse(reader.result));
+          showToast('Backup JSON berhasil dipulihkan!');
+        } catch (e) { showToast('File JSON tidak valid!'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openPasteImportModal() {
+      document.getElementById('jsonModalTitle').textContent = '📋 Tempel Teks Backup JSON';
+      document.getElementById('jsonModalHint').textContent = 'Tempel seluruh teks backup JSON di kotak bawah, lalu ketuk Pulihkan JSON.';
+      const ta = document.getElementById('jsonModalTextarea');
+      ta.value = ''; ta.readOnly = false;
+      document.getElementById('jsonExportActions').style.display = 'none';
+      document.getElementById('jsonImportActions').style.display = 'flex';
+      openModal('jsonModal');
+    }
+
+    function applyPastedJsonImport() {
+      try {
+        applyImportedStateObject(JSON.parse(document.getElementById('jsonModalTextarea').value.trim()));
+        closeModal('jsonModal');
+        showToast('Backup JSON berhasil dipulihkan!');
+      } catch (e) {
+        showToast('Teks JSON rusak atau tidak valid!');
+      }
+    }
+
+    function resetAllData() {
+      if (!confirm('Yakin hapus semua kontak, jabatan custom, dan pengaturan ke awal? Pastikan sudah backup JSON dulu.')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      loadSettingsToForm();
+      populateRoleDropdowns();
+      renderRolesList();
+      renderContacts();
+      renderTicket();
+      updateSampleLinkPreview();
+      showToast('Semua data direset ke awal.');
+    }
+
+    /* ================= INIT ================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      initEmojiPicker();
+      loadSettingsToForm();
+      populateRoleDropdowns();
+      renderRolesList();
+      renderContacts();
+      renderTicket();
+      updateSampleLinkPreview();
+      setupScratchEvents();
+      setTimeout(() => syncScratchCanvasSize(true), 70);
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => syncScratchCanvasSize(false), 120);
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => syncScratchCanvasSize(true), 220);
+    });
+  </script>
+</body>
+</html>

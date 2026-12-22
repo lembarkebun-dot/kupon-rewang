@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "host": "Keluarga Besar Unduh Mantu",
+    "hostWa": "6281234567890",
+    "date": "Minggu, 27 Desember 2026",
+    "time": "07.00 WIB (fleksibel)",
+    "location": "Kediaman Keluarga Besar",
+    "maps": "https://maps.app.goo.gl/contoh"
+  },
+  "roles": [
+    {
+      "id": "kopi",
+      "emoji": "\u2615",
+      "title": "Komandan Kopi & Logistik",
+      "desc": "Penjaga semangat pasukan biar semua tetap melek, ceria, dan gelas kopi nggak pernah kosong.",
+      "facilities": [
+        "\u2615 Kopi Panas Sepuasnya",
+        "\ud83c\udf7d\ufe0f Makan Bebas",
+        "\ud83c\udf6a Cemilan Aman",
+        "\ud83e\udd32 Doa Lancar Rezeki"
+      ]
+    },
+    {
+      "id": "parkir",
+      "emoji": "\ud83d\udef5",
+      "title": "Tim Pengaman Parkir VIP",
+      "desc": "Penyambut tamu terdepan biar kendaraan rapi, aman, dan suasana langsung terasa hangat.",
+      "facilities": [
+        "\u2615 Kopi & Es Segar",
+        "\ud83c\udf7d\ufe0f Makan Sepuasnya",
+        "\ud83d\ude0e Spot Teduh Andalan",
+        "\ud83e\udd32 Doa Lancar Rezeki"
+      ]
+    }
+  ]
+}

@@ -3,6 +3,12 @@ name: Build APK Kupon Rewang
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'admin.html'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'icon-512.png'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 jobs:
@@ -23,20 +29,146 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Python untuk ikon & patch Android
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Siapkan folder www dari satu sumber (admin.html)
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp admin.html www/index.html
+          if [ -f icon-512.png ]; then cp icon-512.png www/icon-512.png; fi
+
       - name: Install dependensi dan buat project Android
         run: |
           npm install
           npx cap add android
           npx cap sync android
 
-      - name: Compile Debug APK
+      - name: Generate ikon launcher Android & adaptive icon dari icon-512.png
+        if: hashFiles('icon-512.png') != ''
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          pip install --quiet pillow
+          python3 - <<'PYEOF'
+          import os
+          from PIL import Image, ImageDraw
+
+          src = Image.open("icon-512.png").convert("RGBA")
+          res_dir = "android/app/src/main/res"
+          sizes = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          for folder, (legacy_sz, fg_sz) in sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              sq = src.resize((legacy_sz, legacy_sz), Image.Resampling.LANCZOS)
+              sq.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+              mask = Image.new("L", (legacy_sz, legacy_sz), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, legacy_sz - 1, legacy_sz - 1), fill=255)
+              rd = Image.new("RGBA", (legacy_sz, legacy_sz), (0, 0, 0, 0))
+              rd.paste(sq, (0, 0), mask)
+              rd.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+              fg = Image.new("RGBA", (fg_sz, fg_sz), (0, 0, 0, 0))
+              inner_sz = int(fg_sz * 0.72)
+              inner = src.resize((inner_sz, inner_sz), Image.Resampling.LANCZOS)
+              offset = (fg_sz - inner_sz) // 2
+              fg.paste(inner, (offset, offset), inner)
+              fg.save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
+
+          bg_xml = os.path.join(res_dir, "values", "ic_launcher_background.xml")
+          os.makedirs(os.path.dirname(bg_xml), exist_ok=True)
+          with open(bg_xml, "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0b3a2b</color>\n</resources>\n')
+          print("Launcher icons generated successfully.")
+          PYEOF
+
+      - name: Tambah queries WhatsApp ke AndroidManifest.xml & bump versi
+        run: |
+          python3 - <<'PYEOF'
+          import os, re
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              m = f.read()
+          if "com.whatsapp" not in m:
+              queries_block = (
+                  '\n    <queries>\n'
+                  '        <package android:name="com.whatsapp" />\n'
+                  '        <package android:name="com.whatsapp.w4b" />\n'
+                  '        <intent>\n'
+                  '            <action android:name="android.intent.action.VIEW" />\n'
+                  '            <data android:scheme="https" />\n'
+                  '        </intent>\n'
+                  '    </queries>\n'
+              )
+              m = m.replace("</manifest>", queries_block + "</manifest>", 1)
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(m)
+              print("Added WhatsApp queries to AndroidManifest.xml")
+
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              g = f.read()
+          run_num = os.environ.get("RUN_NUM", "1")
+          g = re.sub(r'versionCode\s+\d+', f'versionCode {run_num}', g)
+          g = re.sub(r'versionName\s+"[^"]*"', f'versionName "2.1.{run_num}"', g)
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(g)
+          print(f"Updated versionCode={run_num}, versionName=2.1.{run_num}")
+          PYEOF
+        env:
+          RUN_NUM: ${{ github.run_number }}
+
+      - name: Compile APK (Release Signed bila Secrets ada, else Debug)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p dist-apk
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "Keystore ditemukan — mem-build APK Release bertanda tangan tetap..."
+            echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
+            python3 - <<'PYEOF'
+          import re
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              g = f.read()
+          signing_block = (
+              "    signingConfigs {\n"
+              "        release {\n"
+              "            storeFile file('release.keystore')\n"
+              "            storePassword System.getenv('KS_PASS')\n"
+              "            keyAlias System.getenv('KEY_ALIAS')\n"
+              "            keyPassword System.getenv('KEY_PASS')\n"
+              "        }\n"
+              "    }\n"
+          )
+          if "signingConfigs {" not in g:
+              g = g.replace("    buildTypes {", signing_block + "\n    buildTypes {", 1)
+          g = re.sub(r'(minifyEnabled\s+false)', r'\1\n            signingConfig signingConfigs.release', g, count=1)
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(g)
+          print("Injected release signingConfig into build.gradle")
+          PYEOF
+            cd android && chmod +x gradlew && ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../dist-apk/KuponRewangVIP-release.apk
+          else
+            echo "::warning::Keystore Secrets belum diatur — mem-build app-debug.apk (fallback)."
+            cd android && chmod +x gradlew && ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/app-debug.apk
+          fi
+          ls -lh ../dist-apk/
 
       - name: Upload file APK
         uses: actions/upload-artifact@v4
         with:
           name: KuponRewangVIP-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: dist-apk/*.apk
