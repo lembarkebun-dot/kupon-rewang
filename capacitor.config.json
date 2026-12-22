@@ -1,0 +1,8 @@
+{
+  "appId": "com.rewang.kupongosok",
+  "appName": "Kupon Rewang VIP",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
