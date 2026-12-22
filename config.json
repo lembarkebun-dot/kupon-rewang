@@ -1,0 +1,96 @@
+{
+  "settings": {
+    "host": "Keluarga Besar Unduh Mantu",
+    "hostWa": "6281377762049",
+    "date": "Minggu, 27 Desember 2026",
+    "time": "07.00 WIB (fleksibel)",
+    "location": "Kediaman Keluarga Besar",
+    "maps": "https://goo.gl/maps/WwSr2WoLCmxBDmD96"
+  },
+  "roles": [
+    {
+      "id": "kopi",
+      "emoji": "☕",
+      "title": "Komandan Kopi & Logistik",
+      "desc": "Penjaga semangat pasukan biar semua tetap melek, ceria, dan gelas kopi nggak pernah kosong.",
+      "facilities": [
+        "☕ Kopi Panas Sepuasnya",
+        "🍽️ Makan Bebas",
+        "🍪 Cemilan Aman",
+        "🤲 Doa Lancar Rezeki"
+      ]
+    },
+    {
+      "id": "parkir",
+      "emoji": "🛵",
+      "title": "Tim Pengaman Parkir VIP",
+      "desc": "Penyambut tamu terdepan biar kendaraan rapi, aman, dan suasana langsung terasa hangat.",
+      "facilities": [
+        "☕ Kopi & Es Segar",
+        "🍽️ Makan Sepuasnya",
+        "😎 Spot Teduh Andalan",
+        "🤲 Doa Lancar Rezeki"
+      ]
+    },
+    {
+      "id": "angkat",
+      "emoji": "💪",
+      "title": "Pasukan Angkat-Angkat Elit",
+      "desc": "Tulang punggung persiapan tempat & perlengkapan—ringan sama dijinjing, berat digotong bareng!",
+      "facilities": [
+        "🍽️ Porsi Makan Dobel",
+        "☕ Kopi & Minuman Dingin",
+        "🍪 Cemilan Nonstop",
+        "🤲 Doa Sehat Terus"
+      ]
+    },
+    {
+      "id": "konsumsi",
+      "emoji": "🍲",
+      "title": "Tim Cek Rasa & Konsumsi",
+      "desc": "Memastikan hidangan tamu selalu siap, rapi, dan tentunya wajib tes rasa paling duluan!",
+      "facilities": [
+        "🍲 Akses Tes Rasa Duluan",
+        "☕ Kopi/Teh Bebas",
+        "🍽️ Makan Sepuasnya",
+        "🤲 Doa Berkah Selalu"
+      ]
+    },
+    {
+      "id": "hiburan",
+      "emoji": "🎤",
+      "title": "Tim Penghibur Suasana",
+      "desc": "Biar acara nggak kaku, kerjaan terasa santai, dan semua tim rewang ketawa bareng.",
+      "facilities": [
+        "☕ Kopi Santai",
+        "🍽️ Makan Sepuasnya",
+        "🍪 Cemilan Aman",
+        "🤲 Doa Rezeki Makin Deras"
+      ]
+    },
+    {
+      "id": "inti",
+      "emoji": "⭐",
+      "title": "Tim Inti Andalan Rewang",
+      "desc": "Orang kepercayaan serba bisa—kehadiranmu bikin acara makin lancar dan terasa lengkap!",
+      "facilities": [
+        "☕ Kopi Panas Aman",
+        "🍽️ Makan Sepuasnya",
+        "🍪 Cemilan Terkendali",
+        "🤲 Doa Lancar Rezeki"
+      ]
+    },
+    {
+      "id": "antar_undangan",
+      "emoji": "🚀",
+      "title": "Antar undangan",
+      "desc": "Antar undangan sampai ke penerima",
+      "facilities": [
+        "☕ Kopi Panas Sepuasnya",
+        "🍽️ Makan Bebas",
+        "🍪 Cemilan Aman",
+        "🤲 Doa Lancar Rezeki"
+      ]
+    }
+  ]
+}
